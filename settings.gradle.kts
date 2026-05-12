@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "IMCApp"
+rootProject.name = "HealthPlanner"
 include(":app")
