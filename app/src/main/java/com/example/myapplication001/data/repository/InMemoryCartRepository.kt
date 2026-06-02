@@ -1,11 +1,15 @@
-package com.example.myapplication001.model
+package com.example.myapplication001.data.repository
 
 import androidx.compose.runtime.mutableStateListOf
+import com.example.myapplication001.data.model.CartItem
+import com.example.myapplication001.data.model.Product
 
-object CartManager {
-    val items = mutableStateListOf<CartItem>()
+class InMemoryCartRepository : CartRepository {
+    private val items = mutableStateListOf<CartItem>()
 
-    fun addProduct(product: Product) {
+    override fun getItems(): List<CartItem> = items
+
+    override fun addProduct(product: Product) {
         val existingIndex = items.indexOfFirst { it.product.id == product.id }
         if (existingIndex != -1) {
             val existingItem = items[existingIndex]
@@ -15,18 +19,18 @@ object CartManager {
         }
     }
 
-    fun removeProduct(product: Product) {
+    override fun removeProduct(product: Product) {
         items.removeAll { it.product.id == product.id }
     }
 
-    fun increaseQuantity(cartItem: CartItem) {
+    override fun increaseQuantity(cartItem: CartItem) {
         val index = items.indexOfFirst { it.product.id == cartItem.product.id }
         if (index != -1) {
             items[index] = cartItem.copy(quantity = cartItem.quantity + 1)
         }
     }
 
-    fun decreaseQuantity(cartItem: CartItem) {
+    override fun decreaseQuantity(cartItem: CartItem) {
         val index = items.indexOfFirst { it.product.id == cartItem.product.id }
         if (index != -1) {
             if (cartItem.quantity > 1) {
@@ -37,11 +41,11 @@ object CartManager {
         }
     }
 
-    fun clear() {
+    override fun clear() {
         items.clear()
     }
 
-    fun getTotal(): Double {
-        return items.sumOf { it.product.price * it.quantity }
-    }
+    override fun getTotal(): Double = items.sumOf { it.product.price * it.quantity }
+
+    override fun getQuantityCount(): Int = items.sumOf { it.quantity }
 }

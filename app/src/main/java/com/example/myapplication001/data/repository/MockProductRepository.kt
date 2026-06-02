@@ -1,7 +1,9 @@
-package com.example.myapplication001.model
+package com.example.myapplication001.data.repository
 
-object ProductProvider {
-    val products = listOf(
+import com.example.myapplication001.data.model.Product
+
+class MockProductRepository : ProductRepository {
+    private val products = listOf(
         Product(
             id = "1",
             name = "Auriculares Pro",
@@ -64,7 +66,7 @@ object ProductProvider {
         )
     )
 
-    fun getProductById(id: String): Product? {
-        return products.find { it.id == id }
-    }
+    override fun getProducts(): List<Product> = products
+
+    override fun getProductById(id: String): Product? = products.find { it.id == id }
 }

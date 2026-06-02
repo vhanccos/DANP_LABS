@@ -34,25 +34,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.myapplication001.model.CartManager
+import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.CartItemCard
 import com.example.myapplication001.ui.components.PrimaryButton
+import com.example.myapplication001.data.model.CartItem
 
 @Composable
 fun CartScreen(
+    cartRepository: CartRepository,
     onNavigate: (String) -> Unit
 ) {
-    val cartItems = CartManager.items
+    val cartItems = cartRepository.getItems()
     var promoCode by remember { mutableStateOf("") }
     var promoApplied by remember { mutableStateOf(false) }
 
-    val subtotal = CartManager.getTotal()
+    val subtotal = cartRepository.getTotal()
     val shipping = if (subtotal > 200 || subtotal == 0.0) 0.0 else 15.0
     val discount = if (promoApplied) subtotal * 0.1 else 0.0
     val total = subtotal + shipping - discount
-    val cartCount = cartItems.sumOf { it.quantity }
+    val cartCount = cartRepository.getQuantityCount()
 
     Scaffold(
         topBar = {
@@ -121,15 +123,14 @@ fun CartScreen(
                     items(items = cartItems, key = { it.product.id }) { item ->
                         CartItemCard(
                             cartItem = item,
-                            onIncrease = { CartManager.increaseQuantity(item) },
-                            onDecrease = { CartManager.decreaseQuantity(item) },
-                            onRemove = { CartManager.removeProduct(item.product) }
+                            onIncrease = { cartRepository.increaseQuantity(item) },
+                            onDecrease = { cartRepository.decreaseQuantity(item) },
+                            onRemove = { cartRepository.removeProduct(item.product) }
                         )
                     }
 
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
-                        // Promo Code input
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -158,7 +159,6 @@ fun CartScreen(
 
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
-                        // Summary Card
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),

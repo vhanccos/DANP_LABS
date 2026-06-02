@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.myapplication001.model.Product
+import com.example.myapplication001.data.model.Product
 
 @Composable
 fun ProductCard(

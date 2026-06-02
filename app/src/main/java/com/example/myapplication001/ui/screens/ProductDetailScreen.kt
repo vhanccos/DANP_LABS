@@ -42,8 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.myapplication001.model.CartManager
-import com.example.myapplication001.model.Product
+import com.example.myapplication001.data.model.Product
+import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.PrimaryButton
 import kotlinx.coroutines.launch
@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProductDetailScreen(
     product: Product,
+    cartRepository: CartRepository,
     onBackClick: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
@@ -88,7 +89,6 @@ fun ProductDetailScreen(
                     .fillMaxWidth()
                     .padding(24.dp)
             ) {
-                // Category Chip
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -106,7 +106,6 @@ fun ProductDetailScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Title & Price Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -129,7 +128,6 @@ fun ProductDetailScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Rating & Reviews
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -172,7 +170,6 @@ fun ProductDetailScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Quantity Selector & Add Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +212,7 @@ fun ProductDetailScreen(
                         text = "Agregar al Carrito",
                         onClick = {
                             repeat(quantity) {
-                                CartManager.addProduct(product)
+                                cartRepository.addProduct(product)
                             }
                             scope.launch {
                                 snackbarHostState.showSnackbar(

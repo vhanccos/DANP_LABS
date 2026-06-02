@@ -2,6 +2,7 @@ package com.example.myapplication001.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -47,6 +48,12 @@ fun AppBottomBar(
             label = { Text("Carrito") },
             selected = currentRoute == "cart" || currentRoute == "checkout",
             onClick = { onNavigate("cart") }
+        )
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
+            label = { Text("Perfil") },
+            selected = currentRoute == "profile",
+            onClick = { onNavigate("profile") }
         )
     }
 }

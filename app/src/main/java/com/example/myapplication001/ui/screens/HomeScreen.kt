@@ -29,9 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.myapplication001.model.CartManager
-import com.example.myapplication001.model.Product
-import com.example.myapplication001.model.ProductProvider
+import com.example.myapplication001.data.model.Product
+import com.example.myapplication001.data.repository.CartRepository
+import com.example.myapplication001.data.repository.ProductRepository
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.ProductCard
@@ -40,6 +40,8 @@ import com.example.myapplication001.ui.components.SearchBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    productRepository: ProductRepository,
+    cartRepository: CartRepository,
     onProductClick: (Product) -> Unit,
     onNavigate: (String) -> Unit
 ) {
@@ -47,9 +49,9 @@ fun HomeScreen(
     var selectedCategory by remember { mutableStateOf("Todos") }
     
     val categories = listOf("Todos", "Audio", "Tecno", "Moda", "Hogar")
-    val cartCount = CartManager.items.sumOf { it.quantity }
+    val cartCount = cartRepository.getQuantityCount()
 
-    val filteredProducts = ProductProvider.products.filter { product ->
+    val filteredProducts = productRepository.getProducts().filter { product ->
         val matchesSearch = product.name.contains(searchQuery, ignoreCase = true) ||
                 product.description.contains(searchQuery, ignoreCase = true)
         val matchesCategory = selectedCategory == "Todos" || product.category == selectedCategory
@@ -76,7 +78,6 @@ fun HomeScreen(
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Search Bar & Filter Row
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -90,14 +91,14 @@ fun HomeScreen(
                 
                 Spacer(modifier = Modifier.height(12.dp))
                 
-                // Text(
-                //     text = "Categorías",
-                //     style = MaterialTheme.typography.titleMedium,
-                //     fontWeight = FontWeight.Bold,
-                //     color = MaterialTheme.colorScheme.onBackground
-                // )
-                //
-                // Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Categorías",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
                 
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -147,7 +148,7 @@ fun HomeScreen(
                         ProductCard(
                             product = product,
                             onProductClick = onProductClick,
-                            onAddToCart = { CartManager.addProduct(product) }
+                            onAddToCart = { cartRepository.addProduct(product) }
                         )
                     }
                 }

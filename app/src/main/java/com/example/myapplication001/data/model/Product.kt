@@ -1,4 +1,4 @@
-package com.example.myapplication001.model
+package com.example.myapplication001.data.model
 
 data class Product(
     val id: String,
@@ -13,5 +13,5 @@ data class Product(
 
 data class CartItem(
     val product: Product,
-    val quantity: Int
+    var quantity: Int
 )

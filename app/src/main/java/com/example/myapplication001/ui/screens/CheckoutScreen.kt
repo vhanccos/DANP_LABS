@@ -39,30 +39,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication001.model.CartManager
+import com.example.myapplication001.data.repository.CartRepository
+import com.example.myapplication001.data.repository.UserRepository
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
-import com.example.myapplication001.ui.components.PrimaryButton
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.myapplication001.ui.components.PrimaryButton
 
 @Composable
 fun CheckoutScreen(
+    userRepository: UserRepository,
+    cartRepository: CartRepository,
     onBackClick: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
-    var fullName by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var city by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
+    val user = userRepository.getCurrentUser()
+
+    var fullName by remember { mutableStateOf(user?.fullName ?: "") }
+    var address by remember { mutableStateOf(user?.address ?: "") }
+    var city by remember { mutableStateOf(user?.city ?: "") }
+    var phone by remember { mutableStateOf(user?.phone ?: "") }
     var paymentMethod by remember { mutableStateOf("card") } // "card" or "cash"
 
     var isLoading by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    val total = CartManager.getTotal()
-    val cartCount = CartManager.items.sumOf { it.quantity }
+    val total = cartRepository.getTotal()
+    val cartCount = cartRepository.getQuantityCount()
 
     Scaffold(
         topBar = {
@@ -233,7 +237,6 @@ fun CheckoutScreen(
                 onClick = {
                     isLoading = true
                     scope.launch {
-                        delay(2000) // Simulate processing
                         isLoading = false
                         showSuccessDialog = true
                     }
@@ -277,7 +280,7 @@ fun CheckoutScreen(
                 TextButton(
                     onClick = {
                         showSuccessDialog = false
-                        CartManager.clear()
+                        cartRepository.clear()
                         onNavigate("home")
                     }
                 ) {
