@@ -53,9 +53,11 @@ fun ProductDetailScreen(
     product: Product,
     cartRepository: CartRepository,
     onBackClick: () -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    viewModel: ProductDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = ProductDetailViewModel.provideFactory(cartRepository)
+    )
 ) {
-    var quantity by remember { mutableIntStateOf(1) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -185,21 +187,21 @@ fun ProductDetailScreen(
                             .padding(4.dp)
                     ) {
                         IconButton(
-                            onClick = { if (quantity > 1) quantity-- },
+                            onClick = { viewModel.decreaseQuantity() },
                             modifier = Modifier.size(36.dp)
                         ) {
                             Icon(Icons.Default.Remove, contentDescription = "Reducir")
                         }
                         
                         Text(
-                            text = quantity.toString(),
+                            text = viewModel.quantity.toString(),
                             modifier = Modifier.padding(horizontal = 16.dp),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
 
                         IconButton(
-                            onClick = { quantity++ },
+                            onClick = { viewModel.increaseQuantity() },
                             modifier = Modifier.size(36.dp)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = "Aumentar")
@@ -211,14 +213,16 @@ fun ProductDetailScreen(
                     PrimaryButton(
                         text = "Agregar al Carrito",
                         onClick = {
-                            repeat(quantity) {
-                                cartRepository.addProduct(product)
-                            }
-                            scope.launch {
-                                snackbarHostState.showSnackbar(
-                                    "Se agregaron $quantity unidades de ${product.name} al carrito"
-                                )
-                            }
+                            viewModel.addToCart(
+                                product = product,
+                                onComplete = {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            "Se agregaron ${viewModel.quantity} unidades de ${product.name} al carrito"
+                                        )
+                                    }
+                                }
+                            )
                         },
                         icon = Icons.Default.ShoppingCart,
                         modifier = Modifier.weight(1f)

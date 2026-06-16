@@ -43,19 +43,16 @@ fun HomeScreen(
     productRepository: ProductRepository,
     cartRepository: CartRepository,
     onProductClick: (Product) -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    viewModel: HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = HomeViewModel.provideFactory(productRepository, cartRepository)
+    )
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("Todos") }
-    
+    val state = viewModel.uiState
     val categories = listOf("Todos", "Audio", "Tecno", "Moda", "Hogar")
-    val cartCount = cartRepository.getQuantityCount()
 
-    val filteredProducts = productRepository.getProducts().filter { product ->
-        val matchesSearch = product.name.contains(searchQuery, ignoreCase = true) ||
-                product.description.contains(searchQuery, ignoreCase = true)
-        val matchesCategory = selectedCategory == "Todos" || product.category == selectedCategory
-        matchesSearch && matchesCategory
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.refreshCartCount()
     }
 
     Scaffold(
@@ -68,7 +65,7 @@ fun HomeScreen(
             AppBottomBar(
                 currentRoute = "home",
                 onNavigate = onNavigate,
-                cartCount = cartCount
+                cartCount = state.cartCount
             )
         }
     ) { innerPadding ->
@@ -84,8 +81,8 @@ fun HomeScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 SearchBar(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = state.searchQuery,
+                    onValueChange = { viewModel.updateSearchQuery(it) },
                     placeholder = "Buscar productos..."
                 )
                 
@@ -106,8 +103,8 @@ fun HomeScreen(
                 ) {
                     items(categories) { category ->
                         FilterChip(
-                            selected = selectedCategory == category,
-                            onClick = { selectedCategory = category },
+                            selected = state.selectedCategory == category,
+                            onClick = { viewModel.selectCategory(category) },
                             label = { Text(category) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -120,7 +117,7 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (filteredProducts.isEmpty()) {
+            if (state.products.isEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -144,11 +141,11 @@ fun HomeScreen(
                         .fillMaxSize()
                         .weight(1f)
                 ) {
-                    items(filteredProducts) { product ->
+                    items(state.products) { product ->
                         ProductCard(
                             product = product,
                             onProductClick = onProductClick,
-                            onAddToCart = { cartRepository.addProduct(product) }
+                            onAddToCart = { viewModel.addProductToCart(product) }
                         )
                     }
                 }

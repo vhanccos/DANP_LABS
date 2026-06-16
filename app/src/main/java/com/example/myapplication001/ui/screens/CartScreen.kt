@@ -44,17 +44,17 @@ import com.example.myapplication001.data.model.CartItem
 @Composable
 fun CartScreen(
     cartRepository: CartRepository,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    viewModel: CartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = CartViewModel.provideFactory(cartRepository)
+    )
 ) {
-    val cartItems = cartRepository.getItems()
-    var promoCode by remember { mutableStateOf("") }
-    var promoApplied by remember { mutableStateOf(false) }
-
-    val subtotal = cartRepository.getTotal()
-    val shipping = if (subtotal > 200 || subtotal == 0.0) 0.0 else 15.0
-    val discount = if (promoApplied) subtotal * 0.1 else 0.0
-    val total = subtotal + shipping - discount
-    val cartCount = cartRepository.getQuantityCount()
+    val cartItems = viewModel.cartItems
+    val subtotal = viewModel.subtotal
+    val shipping = viewModel.shipping
+    val discount = viewModel.discount
+    val total = viewModel.total
+    val cartCount = viewModel.cartCount
 
     Scaffold(
         topBar = {
@@ -123,9 +123,9 @@ fun CartScreen(
                     items(items = cartItems, key = { it.product.id }) { item ->
                         CartItemCard(
                             cartItem = item,
-                            onIncrease = { cartRepository.increaseQuantity(item) },
-                            onDecrease = { cartRepository.decreaseQuantity(item) },
-                            onRemove = { cartRepository.removeProduct(item.product) }
+                            onIncrease = { viewModel.increaseQuantity(item) },
+                            onDecrease = { viewModel.decreaseQuantity(item) },
+                            onRemove = { viewModel.removeProduct(item.product) }
                         )
                     }
 
@@ -136,8 +136,8 @@ fun CartScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             OutlinedTextField(
-                                value = promoCode,
-                                onValueChange = { promoCode = it },
+                                value = viewModel.promoCode,
+                                onValueChange = { viewModel.updatePromoCode(it) },
                                 label = { Text("Código de cupón") },
                                 placeholder = { Text("Ej. DESCUENTO10") },
                                 modifier = Modifier.weight(1f),
@@ -145,13 +145,9 @@ fun CartScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             PrimaryButton(
-                                text = if (promoApplied) "Aplicado" else "Aplicar",
-                                onClick = {
-                                    if (promoCode.trim().equals("DESCUENTO10", ignoreCase = true)) {
-                                        promoApplied = true
-                                    }
-                                },
-                                enabled = promoCode.isNotBlank() && !promoApplied,
+                                text = if (viewModel.promoApplied) "Aplicado" else "Aplicar",
+                                onClick = { viewModel.applyPromo() },
+                                enabled = viewModel.promoCode.isNotBlank() && !viewModel.promoApplied,
                                 modifier = Modifier.height(56.dp)
                             )
                         }
@@ -198,7 +194,7 @@ fun CartScreen(
                                     )
                                 }
 
-                                if (promoApplied) {
+                                if (viewModel.promoApplied) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween

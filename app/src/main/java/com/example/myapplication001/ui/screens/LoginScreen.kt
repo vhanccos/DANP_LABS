@@ -48,13 +48,11 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     userRepository: UserRepository,
     onLoginSuccess: () -> Unit,
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    viewModel: LoginViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = LoginViewModel.provideFactory(userRepository)
+    )
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var isPasswordVisible by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(false) }
-    
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -95,8 +93,8 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
+                value = viewModel.email,
+                onValueChange = { viewModel.updateEmail(it) },
                 label = { Text("Correo Electrónico") },
                 placeholder = { Text("vlad@correo.com") },
                 modifier = Modifier.fillMaxWidth(),
@@ -108,17 +106,17 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+                value = viewModel.password,
+                onValueChange = { viewModel.updatePassword(it) },
                 label = { Text("Contraseña") },
                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                 trailingIcon = {
-                    val icon = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
-                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                    val icon = if (viewModel.isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
+                    IconButton(onClick = { viewModel.togglePasswordVisibility() }) {
                         Icon(imageVector = icon, contentDescription = null)
                     }
                 },
-                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                visualTransformation = if (viewModel.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
@@ -127,24 +125,20 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            val isFormValid = email.isNotBlank() && password.isNotBlank()
-
             PrimaryButton(
                 text = "Iniciar Sesión",
                 onClick = {
-                    isLoading = true
-                    scope.launch {
-                        val loggedInUser = userRepository.login(email.trim(), password)
-                        isLoading = false
-                        if (loggedInUser != null) {
-                            onLoginSuccess()
-                        } else {
-                            snackbarHostState.showSnackbar("Correo o contraseña incorrectos")
+                    viewModel.login(
+                        onSuccess = onLoginSuccess,
+                        onError = { message ->
+                            scope.launch {
+                                snackbarHostState.showSnackbar(message)
+                            }
                         }
-                    }
+                    )
                 },
-                enabled = isFormValid,
-                isLoading = isLoading,
+                enabled = viewModel.isFormValid,
+                isLoading = viewModel.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
 

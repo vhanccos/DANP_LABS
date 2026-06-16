@@ -43,16 +43,11 @@ import kotlinx.coroutines.launch
 fun RegisterScreen(
     userRepository: UserRepository,
     onRegisterSuccess: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: RegisterViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = RegisterViewModel.provideFactory(userRepository)
+    )
 ) {
-    var fullName by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var city by remember { mutableStateOf("") }
-
-    var isLoading by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -91,8 +86,8 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = fullName,
-                onValueChange = { fullName = it },
+                value = viewModel.fullName,
+                onValueChange = { viewModel.updateFullName(it) },
                 label = { Text("Nombre Completo") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -100,8 +95,8 @@ fun RegisterScreen(
             )
 
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
+                value = viewModel.email,
+                onValueChange = { viewModel.updateEmail(it) },
                 label = { Text("Correo Electrónico") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -110,8 +105,8 @@ fun RegisterScreen(
             )
 
             OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+                value = viewModel.password,
+                onValueChange = { viewModel.updatePassword(it) },
                 label = { Text("Contraseña") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -125,8 +120,8 @@ fun RegisterScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
+                    value = viewModel.phone,
+                    onValueChange = { viewModel.updatePhone(it) },
                     label = { Text("Teléfono") },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
@@ -135,8 +130,8 @@ fun RegisterScreen(
                 )
 
                 OutlinedTextField(
-                    value = city,
-                    onValueChange = { city = it },
+                    value = viewModel.city,
+                    onValueChange = { viewModel.updateCity(it) },
                     label = { Text("Ciudad") },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
@@ -145,8 +140,8 @@ fun RegisterScreen(
             }
 
             OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
+                value = viewModel.address,
+                onValueChange = { viewModel.updateAddress(it) },
                 label = { Text("Dirección de Entrega") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -155,33 +150,20 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val isFormValid = fullName.isNotBlank() && email.isNotBlank() && 
-                    password.isNotBlank() && phone.isNotBlank() && 
-                    address.isNotBlank() && city.isNotBlank()
-
             PrimaryButton(
                 text = "Registrarse",
                 onClick = {
-                    isLoading = true
-                    scope.launch {
-                        val newUser = User(
-                            email = email.trim(),
-                            fullName = fullName.trim(),
-                            address = address.trim(),
-                            city = city.trim(),
-                            phone = phone.trim()
-                        )
-                        val registered = userRepository.register(newUser, password)
-                        isLoading = false
-                        if (registered) {
-                            onRegisterSuccess()
-                        } else {
-                            snackbarHostState.showSnackbar("El correo ya se encuentra registrado")
+                    viewModel.register(
+                        onSuccess = onRegisterSuccess,
+                        onError = { message ->
+                            scope.launch {
+                                snackbarHostState.showSnackbar(message)
+                            }
                         }
-                    }
+                    )
                 },
-                enabled = isFormValid,
-                isLoading = isLoading,
+                enabled = viewModel.isFormValid,
+                isLoading = viewModel.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
 

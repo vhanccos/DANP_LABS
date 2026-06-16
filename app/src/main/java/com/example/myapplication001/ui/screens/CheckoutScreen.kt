@@ -45,28 +45,18 @@ import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import kotlinx.coroutines.launch
 import com.example.myapplication001.ui.components.PrimaryButton
-
 @Composable
 fun CheckoutScreen(
     userRepository: UserRepository,
     cartRepository: CartRepository,
     onBackClick: () -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    viewModel: CheckoutViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = CheckoutViewModel.provideFactory(userRepository, cartRepository)
+    )
 ) {
-    val user = userRepository.getCurrentUser()
-
-    var fullName by remember { mutableStateOf(user?.fullName ?: "") }
-    var address by remember { mutableStateOf(user?.address ?: "") }
-    var city by remember { mutableStateOf(user?.city ?: "") }
-    var phone by remember { mutableStateOf(user?.phone ?: "") }
-    var paymentMethod by remember { mutableStateOf("card") } // "card" or "cash"
-
-    var isLoading by remember { mutableStateOf(false) }
-    var showSuccessDialog by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
-    val total = cartRepository.getTotal()
-    val cartCount = cartRepository.getQuantityCount()
+    val total = viewModel.total
+    val cartCount = viewModel.cartCount
 
     Scaffold(
         topBar = {
@@ -99,8 +89,8 @@ fun CheckoutScreen(
             )
 
             OutlinedTextField(
-                value = fullName,
-                onValueChange = { fullName = it },
+                value = viewModel.fullName,
+                onValueChange = { viewModel.updateFullName(it) },
                 label = { Text("Nombre Completo") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -108,8 +98,8 @@ fun CheckoutScreen(
             )
 
             OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
+                value = viewModel.address,
+                onValueChange = { viewModel.updateAddress(it) },
                 label = { Text("Dirección de Entrega") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -121,8 +111,8 @@ fun CheckoutScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedTextField(
-                    value = city,
-                    onValueChange = { city = it },
+                    value = viewModel.city,
+                    onValueChange = { viewModel.updateCity(it) },
                     label = { Text("Ciudad") },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
@@ -130,8 +120,8 @@ fun CheckoutScreen(
                 )
 
                 OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
+                    value = viewModel.phone,
+                    onValueChange = { viewModel.updatePhone(it) },
                     label = { Text("Teléfono") },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
@@ -166,8 +156,8 @@ fun CheckoutScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = paymentMethod == "card",
-                            onClick = { paymentMethod = "card" }
+                            selected = viewModel.paymentMethod == "card",
+                            onClick = { viewModel.updatePaymentMethod("card") }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
@@ -185,8 +175,8 @@ fun CheckoutScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = paymentMethod == "cash",
-                            onClick = { paymentMethod = "cash" }
+                            selected = viewModel.paymentMethod == "cash",
+                            onClick = { viewModel.updatePaymentMethod("cash") }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
@@ -230,19 +220,11 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val isFormValid = fullName.isNotBlank() && address.isNotBlank() && city.isNotBlank() && phone.isNotBlank()
-
             PrimaryButton(
                 text = "Confirmar Compra",
-                onClick = {
-                    isLoading = true
-                    scope.launch {
-                        isLoading = false
-                        showSuccessDialog = true
-                    }
-                },
-                enabled = isFormValid && total > 0.0,
-                isLoading = isLoading,
+                onClick = { viewModel.confirmPurchase() },
+                enabled = viewModel.isFormValid && total > 0.0,
+                isLoading = viewModel.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -250,7 +232,7 @@ fun CheckoutScreen(
         }
     }
 
-    if (showSuccessDialog) {
+    if (viewModel.showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { /* No dismiss */ },
             icon = {
@@ -270,7 +252,7 @@ fun CheckoutScreen(
             },
             text = {
                 Text(
-                    text = "Muchas gracias por tu compra, $fullName. Tu pedido ya está en camino a $address, $city. Se enviará un comprobante a tu celular.",
+                    text = "Muchas gracias por tu compra, ${viewModel.fullName}. Tu pedido ya está en camino a ${viewModel.address}, ${viewModel.city}. Se enviará un comprobante a tu celular.",
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -279,9 +261,9 @@ fun CheckoutScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showSuccessDialog = false
-                        cartRepository.clear()
-                        onNavigate("home")
+                        viewModel.clearCartAndClose(
+                            onComplete = { onNavigate("home") }
+                        )
                     }
                 ) {
                     Text("Volver a la Tienda", fontWeight = FontWeight.Bold, fontSize = 16.sp)

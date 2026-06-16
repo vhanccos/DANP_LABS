@@ -42,10 +42,17 @@ fun ProfileScreen(
     userRepository: UserRepository,
     cartRepository: CartRepository,
     onLogout: () -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    viewModel: ProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = ProfileViewModel.provideFactory(userRepository, cartRepository)
+    )
 ) {
-    val user = userRepository.getCurrentUser()
-    val cartCount = cartRepository.getQuantityCount()
+    val user = viewModel.user
+    val cartCount = viewModel.cartCount
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.loadProfile()
+    }
 
     Scaffold(
         topBar = {
@@ -128,8 +135,7 @@ fun ProfileScreen(
             PrimaryButton(
                 text = "Cerrar Sesión",
                 onClick = {
-                    userRepository.logout()
-                    onLogout()
+                    viewModel.logout(onLogout)
                 },
                 icon = Icons.Default.Logout,
                 containerColor = MaterialTheme.colorScheme.error,
