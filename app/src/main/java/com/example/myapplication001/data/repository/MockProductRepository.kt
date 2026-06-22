@@ -2,7 +2,11 @@ package com.example.myapplication001.data.repository
 
 import com.example.myapplication001.data.model.Product
 
-class MockProductRepository : ProductRepository {
+import javax.inject.Inject
+
+class MockProductRepository @Inject constructor(
+    private val visitLogger: ProductVisitLogger
+) : ProductRepository {
     private val products = listOf(
         Product(
             id = "1",
@@ -68,5 +72,11 @@ class MockProductRepository : ProductRepository {
 
     override fun getProducts(): List<Product> = products
 
-    override fun getProductById(id: String): Product? = products.find { it.id == id }
+    override fun getProductById(id: String): Product? {
+        val product = products.find { it.id == id }
+        if (product != null) {
+            visitLogger.logVisit(product.id, product.name)
+        }
+        return product
+    }
 }

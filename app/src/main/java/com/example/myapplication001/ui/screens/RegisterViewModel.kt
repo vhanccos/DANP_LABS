@@ -4,13 +4,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.model.User
 import com.example.myapplication001.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class RegisterViewModel(private val userRepository: UserRepository) : ViewModel() {
+@HiltViewModel
+class RegisterViewModel @Inject constructor(
+    private val userRepository: UserRepository
+) : ViewModel() {
     var fullName by mutableStateOf("")
         private set
 
@@ -80,15 +84,5 @@ class RegisterViewModel(private val userRepository: UserRepository) : ViewModel(
                 onError("El correo ya se encuentra registrado")
             }
         }
-    }
-
-    companion object {
-        fun provideFactory(userRepository: UserRepository): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return RegisterViewModel(userRepository) as T
-                }
-            }
     }
 }

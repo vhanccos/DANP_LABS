@@ -43,23 +43,41 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.myapplication001.data.model.Product
-import com.example.myapplication001.data.repository.CartRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.PrimaryButton
 import kotlinx.coroutines.launch
 
 @Composable
 fun ProductDetailScreen(
-    product: Product,
-    cartRepository: CartRepository,
     onBackClick: () -> Unit,
     onNavigate: (String) -> Unit,
-    viewModel: ProductDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = ProductDetailViewModel.provideFactory(cartRepository)
-    )
+    viewModel: ProductDetailViewModel = hiltViewModel()
 ) {
+    val product = viewModel.product
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    if (product == null) {
+        Scaffold(
+            topBar = {
+                AppTopBar(
+                    title = "Cargando...",
+                    onBackClick = onBackClick
+                )
+            }
+        ) { innerPadding ->
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.material3.CircularProgressIndicator()
+            }
+        }
+        return
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -214,7 +232,6 @@ fun ProductDetailScreen(
                         text = "Agregar al Carrito",
                         onClick = {
                             viewModel.addToCart(
-                                product = product,
                                 onComplete = {
                                     scope.launch {
                                         snackbarHostState.showSnackbar(

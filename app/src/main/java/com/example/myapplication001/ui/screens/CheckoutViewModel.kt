@@ -4,13 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class CheckoutViewModel(
+@HiltViewModel
+class CheckoutViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val cartRepository: CartRepository
 ) : ViewModel() {
@@ -92,17 +94,5 @@ class CheckoutViewModel(
         showSuccessDialog = false
         cartRepository.clear()
         onComplete()
-    }
-
-    companion object {
-        fun provideFactory(
-            userRepository: UserRepository,
-            cartRepository: CartRepository
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return CheckoutViewModel(userRepository, cartRepository) as T
-            }
-        }
     }
 }

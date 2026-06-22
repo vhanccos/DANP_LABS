@@ -4,10 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication001.data.model.Product
 import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.data.repository.ProductRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HomeUiState(
     val searchQuery: String = "",
@@ -16,7 +17,8 @@ data class HomeUiState(
     val cartCount: Int = 0
 )
 
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor(
     private val productRepository: ProductRepository,
     private val cartRepository: CartRepository
 ) : ViewModel() {
@@ -60,17 +62,5 @@ class HomeViewModel(
         }
 
         uiState = uiState.copy(products = filtered)
-    }
-
-    companion object {
-        fun provideFactory(
-            productRepository: ProductRepository,
-            cartRepository: CartRepository
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return HomeViewModel(productRepository, cartRepository) as T
-            }
-        }
     }
 }

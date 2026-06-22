@@ -4,7 +4,9 @@ import androidx.compose.runtime.mutableStateListOf
 import com.example.myapplication001.data.model.CartItem
 import com.example.myapplication001.data.model.Product
 
-class InMemoryCartRepository : CartRepository {
+import javax.inject.Inject
+
+class InMemoryCartRepository @Inject constructor() : CartRepository {
     private val items = mutableStateListOf<CartItem>()
 
     override fun getItems(): List<CartItem> = items

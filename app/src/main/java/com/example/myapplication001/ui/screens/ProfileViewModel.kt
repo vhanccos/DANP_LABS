@@ -4,14 +4,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication001.data.model.User
 import com.example.myapplication001.data.repository.CartRepository
+import com.example.myapplication001.data.repository.ProductVisitLogger
 import com.example.myapplication001.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class ProfileViewModel(
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val cartRepository: CartRepository
+    private val cartRepository: CartRepository,
+    private val visitLogger: ProductVisitLogger
 ) : ViewModel() {
 
     var user by mutableStateOf<User?>(null)
@@ -19,6 +23,9 @@ class ProfileViewModel(
 
     var cartCount by mutableStateOf(0)
         private set
+
+    val mostVisitedProducts: List<Pair<String, Int>>
+        get() = visitLogger.getMostVisitedProducts()
 
     init {
         loadProfile()
@@ -32,17 +39,5 @@ class ProfileViewModel(
     fun logout(onComplete: () -> Unit) {
         userRepository.logout()
         onComplete()
-    }
-
-    companion object {
-        fun provideFactory(
-            userRepository: UserRepository,
-            cartRepository: CartRepository
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return ProfileViewModel(userRepository, cartRepository) as T
-            }
-        }
     }
 }

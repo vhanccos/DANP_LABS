@@ -39,21 +39,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication001.data.repository.CartRepository
-import com.example.myapplication001.data.repository.UserRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import kotlinx.coroutines.launch
 import com.example.myapplication001.ui.components.PrimaryButton
 @Composable
 fun CheckoutScreen(
-    userRepository: UserRepository,
-    cartRepository: CartRepository,
     onBackClick: () -> Unit,
     onNavigate: (String) -> Unit,
-    viewModel: CheckoutViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = CheckoutViewModel.provideFactory(userRepository, cartRepository)
-    )
+    viewModel: CheckoutViewModel = hiltViewModel()
 ) {
     val total = viewModel.total
     val cartCount = viewModel.cartCount

@@ -30,8 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapplication001.data.model.Product
-import com.example.myapplication001.data.repository.CartRepository
-import com.example.myapplication001.data.repository.ProductRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.ProductCard
@@ -40,13 +39,9 @@ import com.example.myapplication001.ui.components.SearchBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    productRepository: ProductRepository,
-    cartRepository: CartRepository,
     onProductClick: (Product) -> Unit,
     onNavigate: (String) -> Unit,
-    viewModel: HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = HomeViewModel.provideFactory(productRepository, cartRepository)
-    )
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state = viewModel.uiState
     val categories = listOf("Todos", "Audio", "Tecno", "Moda", "Hogar")

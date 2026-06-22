@@ -31,21 +31,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication001.data.repository.CartRepository
-import com.example.myapplication001.data.repository.UserRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.PrimaryButton
 
 @Composable
 fun ProfileScreen(
-    userRepository: UserRepository,
-    cartRepository: CartRepository,
     onLogout: () -> Unit,
     onNavigate: (String) -> Unit,
-    viewModel: ProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = ProfileViewModel.provideFactory(userRepository, cartRepository)
-    )
+    viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val user = viewModel.user
     val cartCount = viewModel.cartCount
@@ -120,6 +115,67 @@ fun ProfileScreen(
                             label = "Dirección",
                             value = "${user.address}, ${user.city}"
                         )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Productos Más Visitados",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val ranking = viewModel.mostVisitedProducts
+                        if (ranking.isEmpty()) {
+                            Text(
+                                text = "Aún no has visitado ningún producto.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            ranking.forEachIndexed { index, (productName, count) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = "${index + 1}. ",
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = productName,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    Text(
+                                        text = "$count ${if (count == 1) "visita" else "visitas"}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (index < ranking.lastIndex) {
+                                    HorizontalDivider()
+                                }
+                            }
+                        }
                     }
                 }
             } else {

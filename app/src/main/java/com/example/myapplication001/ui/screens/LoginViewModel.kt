@@ -4,12 +4,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication001.data.repository.SessionManager
 import com.example.myapplication001.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+    private val sessionManager: SessionManager
+) : ViewModel() {
     var email by mutableStateOf("")
         private set
 
@@ -44,20 +50,11 @@ class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
             val loggedInUser = userRepository.login(email.trim(), password)
             isLoading = false
             if (loggedInUser != null) {
+                sessionManager.loginUser(loggedInUser.email, loggedInUser.fullName)
                 onSuccess()
             } else {
                 onError("Correo o contraseña incorrectos")
             }
         }
-    }
-
-    companion object {
-        fun provideFactory(userRepository: UserRepository): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return LoginViewModel(userRepository) as T
-                }
-            }
     }
 }

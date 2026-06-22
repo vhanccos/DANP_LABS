@@ -34,19 +34,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication001.data.model.User
-import com.example.myapplication001.data.repository.UserRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.PrimaryButton
 import kotlinx.coroutines.launch
 
 @Composable
 fun RegisterScreen(
-    userRepository: UserRepository,
     onRegisterSuccess: () -> Unit,
     onBackClick: () -> Unit,
-    viewModel: RegisterViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = RegisterViewModel.provideFactory(userRepository)
-    )
+    viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

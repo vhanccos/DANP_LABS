@@ -4,12 +4,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication001.data.model.CartItem
 import com.example.myapplication001.data.model.Product
 import com.example.myapplication001.data.repository.CartRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CartViewModel(private val cartRepository: CartRepository) : ViewModel() {
+@HiltViewModel
+class CartViewModel @Inject constructor(
+    private val cartRepository: CartRepository
+) : ViewModel() {
 
     var promoCode by mutableStateOf("")
         private set
@@ -55,15 +59,5 @@ class CartViewModel(private val cartRepository: CartRepository) : ViewModel() {
 
     fun removeProduct(product: Product) {
         cartRepository.removeProduct(product)
-    }
-
-    companion object {
-        fun provideFactory(cartRepository: CartRepository): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return CartViewModel(cartRepository) as T
-                }
-            }
     }
 }

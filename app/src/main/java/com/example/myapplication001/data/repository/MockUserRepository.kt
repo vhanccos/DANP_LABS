@@ -2,7 +2,9 @@ package com.example.myapplication001.data.repository
 
 import com.example.myapplication001.data.model.User
 
-class MockUserRepository : UserRepository {
+import javax.inject.Inject
+
+class MockUserRepository @Inject constructor() : UserRepository {
     private val registeredUsers = mutableMapOf<String, Pair<User, String>>()
     private var currentUser: User? = null
 

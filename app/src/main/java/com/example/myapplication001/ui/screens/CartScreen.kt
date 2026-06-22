@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.myapplication001.data.repository.CartRepository
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication001.ui.components.AppBottomBar
 import com.example.myapplication001.ui.components.AppTopBar
 import com.example.myapplication001.ui.components.CartItemCard
@@ -43,11 +43,8 @@ import com.example.myapplication001.data.model.CartItem
 
 @Composable
 fun CartScreen(
-    cartRepository: CartRepository,
     onNavigate: (String) -> Unit,
-    viewModel: CartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = CartViewModel.provideFactory(cartRepository)
-    )
+    viewModel: CartViewModel = hiltViewModel()
 ) {
     val cartItems = viewModel.cartItems
     val subtotal = viewModel.subtotal
