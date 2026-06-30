@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.repository.CartRepository
+import com.example.myapplication001.data.repository.OrderRepository
 import com.example.myapplication001.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -14,7 +15,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CheckoutViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val cartRepository: CartRepository
+    private val cartRepository: CartRepository,
+    private val orderRepository: OrderRepository
 ) : ViewModel() {
 
     var fullName by mutableStateOf("")
@@ -87,8 +89,19 @@ class CheckoutViewModel @Inject constructor(
         if (!isFormValid || total <= 0.0) return
         isLoading = true
         viewModelScope.launch {
+            val user = userRepository.getCurrentUser()
+            val email = user?.email ?: "invitado@correo.com"
+            val success = orderRepository.placeOrder(
+                email = email,
+                total = total,
+                address = address,
+                paymentMethod = paymentMethod,
+                items = cartRepository.getItems()
+            )
             isLoading = false
-            showSuccessDialog = true
+            if (success) {
+                showSuccessDialog = true
+            }
         }
     }
 

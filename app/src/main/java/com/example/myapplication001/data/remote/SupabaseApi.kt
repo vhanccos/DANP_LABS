@@ -18,4 +18,9 @@ interface SupabaseApi {
     suspend fun logIn(
         @Body body: SupabaseAuthRequest
     ): SupabaseAuthResponse
+
+    @POST("rest/v1/orders")
+    suspend fun createOrder(
+        @Body body: SupabaseOrderDto
+    )
 }

@@ -28,4 +28,10 @@ abstract class RepositoryModule {
     abstract fun bindCartRepository(
         cartRepositoryImpl: InMemoryCartRepository
     ): CartRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOrderRepository(
+        orderRepositoryImpl: SupabaseOrderRepository
+    ): OrderRepository
 }
