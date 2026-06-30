@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.model.Product
 import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.data.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -28,7 +30,9 @@ class ProductDetailViewModel @Inject constructor(
         private set
 
     init {
-        product = productRepository.getProductById(productId)
+        viewModelScope.launch {
+            product = productRepository.getProductById(productId)
+        }
     }
 
     fun increaseQuantity() {

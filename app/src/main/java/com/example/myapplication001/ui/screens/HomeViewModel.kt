@@ -4,10 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.model.Product
 import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.data.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class HomeUiState(
@@ -54,13 +56,19 @@ class HomeViewModel @Inject constructor(
         val query = uiState.searchQuery
         val category = uiState.selectedCategory
 
-        val filtered = productRepository.getProducts().filter { product ->
-            val matchesSearch = product.name.contains(query, ignoreCase = true) ||
-                    product.description.contains(query, ignoreCase = true)
-            val matchesCategory = category == "Todos" || product.category == category
-            matchesSearch && matchesCategory
+        viewModelScope.launch {
+            try {
+                val allProducts = productRepository.getProducts()
+                val filtered = allProducts.filter { product ->
+                    val matchesSearch = product.name.contains(query, ignoreCase = true) ||
+                            product.description.contains(query, ignoreCase = true)
+                    val matchesCategory = category == "Todos" || product.category == category
+                    matchesSearch && matchesCategory
+                }
+                uiState = uiState.copy(products = filtered)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
-
-        uiState = uiState.copy(products = filtered)
     }
 }

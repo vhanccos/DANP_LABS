@@ -19,7 +19,7 @@ class MockUserRepository @Inject constructor() : UserRepository {
         registeredUsers[defaultUser.email] = Pair(defaultUser, "123456")
     }
 
-    override fun login(email: String, password: String): User? {
+    override suspend fun login(email: String, password: String): User? {
         val userPair = registeredUsers[email]
         if (userPair != null && userPair.second == password) {
             currentUser = userPair.first
@@ -28,7 +28,7 @@ class MockUserRepository @Inject constructor() : UserRepository {
         return null
     }
 
-    override fun register(user: User, password: String): Boolean {
+    override suspend fun register(user: User, password: String): Boolean {
         if (registeredUsers.containsKey(user.email)) {
             return false
         }
@@ -36,9 +36,9 @@ class MockUserRepository @Inject constructor() : UserRepository {
         return true
     }
 
-    override fun getCurrentUser(): User? = currentUser
+    override suspend fun getCurrentUser(): User? = currentUser
 
-    override fun logout() {
+    override suspend fun logout() {
         currentUser = null
     }
 }

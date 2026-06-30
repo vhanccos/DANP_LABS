@@ -14,13 +14,13 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindUserRepository(
-        userRepositoryImpl: MockUserRepository
+        userRepositoryImpl: SupabaseUserRepository
     ): UserRepository
 
     @Binds
     @Singleton
     abstract fun bindProductRepository(
-        productRepositoryImpl: MockProductRepository
+        productRepositoryImpl: SupabaseProductRepository
     ): ProductRepository
 
     @Binds

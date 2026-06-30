@@ -4,11 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication001.data.model.User
 import com.example.myapplication001.data.repository.CartRepository
 import com.example.myapplication001.data.repository.ProductVisitLogger
 import com.example.myapplication001.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,12 +34,16 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun loadProfile() {
-        user = userRepository.getCurrentUser()
-        cartCount = cartRepository.getQuantityCount()
+        viewModelScope.launch {
+            user = userRepository.getCurrentUser()
+            cartCount = cartRepository.getQuantityCount()
+        }
     }
 
     fun logout(onComplete: () -> Unit) {
-        userRepository.logout()
-        onComplete()
+        viewModelScope.launch {
+            userRepository.logout()
+            onComplete()
+        }
     }
 }

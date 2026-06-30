@@ -52,12 +52,14 @@ class CheckoutViewModel @Inject constructor(
     }
 
     fun loadUserProfile() {
-        val user = userRepository.getCurrentUser()
-        if (user != null) {
-            fullName = user.fullName
-            address = user.address
-            city = user.city
-            phone = user.phone
+        viewModelScope.launch {
+            val user = userRepository.getCurrentUser()
+            if (user != null) {
+                fullName = user.fullName
+                address = user.address
+                city = user.city
+                phone = user.phone
+            }
         }
     }
 

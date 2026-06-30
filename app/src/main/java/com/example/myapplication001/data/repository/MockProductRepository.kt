@@ -70,9 +70,9 @@ class MockProductRepository @Inject constructor(
         )
     )
 
-    override fun getProducts(): List<Product> = products
-
-    override fun getProductById(id: String): Product? {
+    override suspend fun getProducts(): List<Product> = products
+    
+    override suspend fun getProductById(id: String): Product? {
         val product = products.find { it.id == id }
         if (product != null) {
             visitLogger.logVisit(product.id, product.name)
