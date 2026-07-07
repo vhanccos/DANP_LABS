@@ -1,7 +1,8 @@
 package com.example.myapplication001.data.repository
 
 import com.example.myapplication001.data.model.Product
-
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class MockProductRepository @Inject constructor(
@@ -70,7 +71,9 @@ class MockProductRepository @Inject constructor(
         )
     )
 
-    override suspend fun getProducts(): List<Product> = products
+    override fun getProducts(): Flow<List<Product>> = flow {
+        emit(products)
+    }
     
     override suspend fun getProductById(id: String): Product? {
         val product = products.find { it.id == id }
@@ -78,5 +81,9 @@ class MockProductRepository @Inject constructor(
             visitLogger.logVisit(product.id, product.name)
         }
         return product
+    }
+
+    override suspend fun syncProducts(): Boolean {
+        return true
     }
 }

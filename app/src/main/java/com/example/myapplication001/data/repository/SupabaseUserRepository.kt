@@ -1,5 +1,6 @@
 package com.example.myapplication001.data.repository
 
+import android.util.Log
 import com.example.myapplication001.data.model.User
 import com.example.myapplication001.data.remote.SupabaseApi
 import com.example.myapplication001.data.remote.SupabaseAuthRequest
@@ -19,21 +20,26 @@ class SupabaseUserRepository @Inject constructor(
 
     override suspend fun login(email: String, password: String): User? = withContext(Dispatchers.IO) {
         try {
+            Log.d(TAG, "login: intentando iniciar sesión con email=$email")
             val response = supabaseApi.logIn(SupabaseAuthRequest(email, password))
             val domainUser = response.user?.toDomain()
             if (domainUser != null) {
                 currentUser = domainUser
                 sessionManager.loginUser(domainUser.email, domainUser.fullName)
+                Log.d(TAG, "login: éxito para usuario '${domainUser.fullName}' (${domainUser.email})")
+            } else {
+                Log.w(TAG, "login: respuesta exitosa pero sin usuario - credenciales inválidas para $email")
             }
             domainUser
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "login: error para $email — ${e.message}", e)
             null
         }
     }
 
     override suspend fun register(user: User, password: String): Boolean = withContext(Dispatchers.IO) {
         try {
+            Log.d(TAG, "register: registrando usuario '${user.fullName}' <${user.email}>")
             val metadata = SupabaseUserMetadataDto(
                 fullName = user.fullName,
                 address = user.address,
@@ -41,9 +47,10 @@ class SupabaseUserRepository @Inject constructor(
                 phone = user.phone
             )
             supabaseApi.signUp(SupabaseAuthRequest(user.email, password, metadata))
+            Log.d(TAG, "register: éxito para ${user.email}")
             true
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "register: error para ${user.email} — ${e.message}", e)
             false
         }
     }
@@ -51,7 +58,14 @@ class SupabaseUserRepository @Inject constructor(
     override suspend fun getCurrentUser(): User? = currentUser
 
     override suspend fun logout() = withContext(Dispatchers.IO) {
+        val email = currentUser?.email ?: "desconocido"
         currentUser = null
         sessionManager.logoutUser()
+        Log.d(TAG, "logout: sesión cerrada para $email")
+        Unit
+    }
+
+    companion object {
+        private const val TAG = "SupabaseAuth"
     }
 }
