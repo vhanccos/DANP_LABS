@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "818311420730",
+    "project_id": "danp---ecommerce",
+    "storage_bucket": "danp---ecommerce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818311420730:android:5b75b7f713f57c895ace03",
+        "android_client_info": {
+          "package_name": "com.example.myapplication001"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5meJm4WD4Xm8E5TGGvEbjBsWWRr1IycA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
